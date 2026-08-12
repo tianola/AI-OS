@@ -1,9 +1,10 @@
 # ACTIVE_TASK.md
 
-**Current task:** Step 2 — project scaffolding + `.cline/` memory files (in progress).
+**Current task:** PHASE 2 complete (M5–M7): agents+tools, memory, worker+Docker.
+M1–M7 fully built, tested (35 passing), live-gateway verified (tool loop PASS).
 
-**Scope:** repo skeleton, tooling config, docker-compose, memory files — no application code yet.
+**Next:** Commit the PHASE 2 milestone, then PHASE 3 (M8+ long-term memory,
+M9 scheduler hardening, M10–M11 security depth, M12 hardening/CI).
 
-**Acceptance:** `uv sync` resolves dependencies; `docker compose config` validates; memory files exist.
-
-**Next after this:** Step 3 — Database layer (SQLAlchemy models + Alembic migration).
+**Acceptance for next commit:** `uv run pytest -q` green; live tool-loop smoke PASS;
+`docker compose config` valid.

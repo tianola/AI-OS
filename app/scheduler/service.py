@@ -89,6 +89,14 @@ class SchedulerService:
                 logger.exception("scheduler tick failed")
             time.sleep(self.poll_seconds)
 
+    def start(self) -> None:
+        if self._running:
+            return
+        import threading
+
+        self._thread = threading.Thread(target=self.run_loop, name="scheduler", daemon=True)
+        self._thread.start()
+
     def stop(self) -> None:
         self._running = False
 

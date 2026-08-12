@@ -6,18 +6,21 @@
 - [x] M2 Gateway integration + live verification
 - [x] M3 Director + basic orchestration (classify/plan/task-graph/execute/persist)
 - [x] M4 Persistent task state + restart/resume tests + FastAPI surface
-- [ ] M5 Agents + Tools (filesystem/tool-use interface, agent registry, tool call records)
-- [ ] M6 Memory subsystem (short/long-term; context injection into prompts)
-- [ ] M7 Scheduler (worker loop; schedule CRUD already in API)
-- [ ] M8-9 Workers + Docker Compose runtime (`docker-compose up` full stack)
-- [ ] M10-11 Security/approvals (permissions module exists; wire into agents) + hardening
-- [ ] M12 Final hardening: README, `.env.example`, CI-ready config, milestone docs
+- [x] M5 Agents + Tools (agent registry, sandboxed fs tools, TOOL_CALL loop, audit, approval gating)
+- [x] M6 Memory subsystem (short/project/long; context injection; REST surface)
+- [x] M7 Orchestrator worker + scheduler loop + Docker runtime (`docker compose up` api+worker)
+- [ ] M8: long-term memory (summarization over project history)
+- [ ] M9: scheduler/worker productionization (retries, backoff, per-goal locks)
+- [ ] M10-11: security wiring depth (secret detection, RBAC auth on API) + hardening
+- [ ] M12 Final hardening: CI green, README/.env.example complete, milestone docs
 
 ## BLOCKED / UNCERTAIN
 - Direct access to `llm-proxy.app.all-hands.dev` (needs `sk-` LiteLLM key) - blocked; use agent-server gateway only.
 - Ports 12000/12001 - confirmed not in use; do not depend on them.
 - Docker daemon persistence across sandbox restarts — must be re-started manually (`sudo dockerd`).
+- GitHub CI needs a reachable gateway for live tests; unit/integration/e2e (stubbed) run without one.
 
 ## DONE
 - [x] M1: discovery complete (`docs/ARCHITECTURE_DISCOVERY.md`)
 - [x] Scaffolding + `.cline/` memory files
+- [x] Initial milestone commit `6e6f973` (M1-M4)

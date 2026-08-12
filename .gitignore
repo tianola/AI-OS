@@ -33,3 +33,4 @@ build/
 # agent runtime temp
 .agents_tmp/
 .agent_tmp/
+workspaces/

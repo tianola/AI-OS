@@ -37,7 +37,13 @@ def start_run(goal_id: str, db: Session = Depends(get_db)) -> RunOut:
 def list_runs(goal_id: str | None = None, db: Session = Depends(get_db)):
     q = select(AgentRun).order_by(AgentRun.created_at.desc())
     if goal_id:
-        q = q.where(AgentRun.task_id.in_(select(Goal.id).where(Goal.id == goal_id)))
+        from app.models.entities import Task
+
+        task_ids = db.scalars(select(Task.id).where(Task.goal_id == goal_id)).all()
+        if task_ids:
+            q = q.where(AgentRun.task_id.in_(task_ids))
+        else:
+            return []
     runs = db.scalars(q).all()
     return [
         {

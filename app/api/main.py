@@ -33,7 +33,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    from app.api.routes import approvals, goals, health, runs, scheduler, tasks
+    from app.api.routes import approvals, goals, health, projects, runs, scheduler, tasks
 
     app.include_router(health.router)
     app.include_router(goals.router)
@@ -41,6 +41,7 @@ def create_app() -> FastAPI:
     app.include_router(runs.router)
     app.include_router(approvals.router)
     app.include_router(scheduler.router)
+    app.include_router(projects.router)
     return app
 
 

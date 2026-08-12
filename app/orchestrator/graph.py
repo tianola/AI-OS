@@ -75,6 +75,36 @@ class OrchestratorGraph:
                     return task
             return None
 
+    @staticmethod
+    def _workspace_for(db, goal: Goal) -> str:
+        """Sandbox root for agent filesystem tools, per project/goal."""
+        import os
+
+        from app.config.settings import settings
+
+        base = getattr(settings, "workspace_root", None) or os.path.join(
+            os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "workspaces"
+        )
+        scope = goal.project_id or f"goal-{goal.id}"
+        root = os.path.join(base, scope)
+        os.makedirs(root, exist_ok=True)
+        return root
+
+    @staticmethod
+    def _memory_context(db, goal_id: str) -> str | None:
+        """Compact memory context injected into agent prompts (M6)."""
+        try:
+            from app.memory.service import MemoryService
+
+            records = MemoryService(db).context_for_goal(goal_id)
+            if not records:
+                return None
+            return "\n".join(
+                f"- [{r['kind']}] {r['key']}: {r['content'][:400]}" for r in records
+            )
+        except Exception:  # noqa: BLE001 - memory is best-effort context
+            return None
+
     # -- graph nodes ----------------------------------------------------------
     def _plan(self, state: OrchestratorState) -> OrchestratorState:
         goal_id = state["goal_id"]
@@ -84,7 +114,7 @@ class OrchestratorGraph:
         return state
 
     def _execute(self, state: OrchestratorState) -> OrchestratorState:
-        from app.agents.base import AgentBase
+        from app.agents.registry import get_agent
 
         goal_id = state["goal_id"]
         task_id = state["task_id"]
@@ -94,6 +124,10 @@ class OrchestratorGraph:
             if goal is None or task is None:
                 state["error"] = "task or goal vanished"
                 return state
+            goal_id_val = goal.id
+            project_id = goal.project_id
+            workspace_root = self._workspace_for(db, goal)
+            memory_context = self._memory_context(db, goal_id)
             task.status = "running"
             task.started_at = datetime.now(timezone.utc)
             run = AgentRun(
@@ -106,15 +140,24 @@ class OrchestratorGraph:
             db.add(run)
             db.commit()
             run_id = run.id
+            task_role = task.role
+            task_title = task.title
+            task_description = task.description or ""
+            input_artifacts = task.input_artifacts
 
-        emit(Event(AGENT_STARTED, goal_id=goal_id, task_id=task_id, run_id=run_id, payload={"role": task.role}))
-        agent = AgentBase(task.role)
+        emit(Event(AGENT_STARTED, goal_id=goal_id, task_id=task_id, run_id=run_id, payload={"role": task_role}))
+        agent = get_agent(task_role)
         result = agent.run(
             task_id=task_id,
             goal_title=goal.title,
-            task_title=task.title,
-            description=task.description or "",
-            input_artifacts=task.input_artifacts,
+            task_title=task_title,
+            description=task_description,
+            input_artifacts=input_artifacts,
+            workspace=workspace_root,
+            run_id=run_id,
+            goal_id=goal_id_val,
+            project_id=project_id,
+            memory_context=memory_context,
         )
 
         with SessionLocal() as db:

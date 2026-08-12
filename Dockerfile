@@ -1,0 +1,17 @@
+# AI-OS runtime image (API + worker)
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS base
+
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock alembic.ini ./
+COPY migrations/ ./migrations/
+COPY app/ ./app/
+
+RUN uv sync --no-dev --frozen
+
+EXPOSE 8000
+
+# default: run the FastAPI app
+CMD ["uv", "run", "uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

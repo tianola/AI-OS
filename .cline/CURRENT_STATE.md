@@ -9,13 +9,17 @@
 | M2 - Gateway integration | DONE (live calls, ROLE != MODEL, no second router) |
 | M3 - Director + basic orchestration | DONE (classify/plan/task graph/agents/persist) |
 | M4 - Persistent task state | DONE (restart/resume tests pass; FastAPI surface) |
-| PHASE 2+ (M5-M12) | IN PROGRESS (scope extended per user directive) |
+| M5 - Agents + Tools + tool loop | DONE (registry, sandboxed fs tools, TOOL_CALL protocol, audit, approval gating, live tool-loop PASS) |
+| M6 - Memory subsystem | DONE (short/project/long persisted; context injection; /projects/{id}/memory) |
+| M7 - Worker + scheduler + Docker | DONE (OrchestratorWorker, CLI, scheduler thread, Dockerfile + compose api/worker) |
+| PHASE 3 (M8-M12) | TODO (long-term memory, hardening) |
 
 **Infrastructure running (preserved):**
 - Docker daemon; containers: `ai-os-postgres` (5432), `ai-os-redis` (6379)
 - Gateway (OmniRoute-equivalent): OpenHands Agent Server `http://localhost:60000/v1` +
   ngrok tunnel `https://uphill-monument-dedicator.ngrok-free.dev/v1` (verified live; key in local `.env`).
 
-**Tests:** 19 passing (`uv run pytest -q`). Live gateway tests enabled when `.env` has a key.
+**Tests:** 35 passing (`uv run pytest -q`). Live gateway tests enabled when `.env` has a key.
+Live tool-loop smoke test (`scripts/live_tool_loop.py`): PASS.
 
-**Git:** no commits yet (all files untracked). Milestone reports under `docs/milestones/`.
+**Git:** initial commit `6e6f973` (milestone M1-M4). PHASE 2 work uncommitted until next milestone commit.
