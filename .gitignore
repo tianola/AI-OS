@@ -1,0 +1,35 @@
+# secrets — never commit
+.env
+*.pem
+*.key
+credentials.json
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# langgraph / db
+*.db
+*.sqlite3
+.langgraph_db/
+checkpoints/
+
+# tooling
+.idea/
+.vscode/
+.DS_Store
+*.log
+dist/
+build/
+
+# agent runtime temp
+.agents_tmp/
+.agent_tmp/

@@ -1,0 +1,47 @@
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_env: str = "dev"
+    log_level: str = "INFO"
+
+    # LLM gateway (OmniRoute, OpenAI-compatible; auto/* = smart routing)
+    llm_base_url: str = "http://localhost:60000/v1"
+    llm_api_key: str = ""
+    llm_model: str = "auto/best-chat"
+    llm_routed_model: str = "auto/best-reasoning"
+    llm_timeout: float = 300.0
+    llm_max_retries: int = 3
+
+    # Databases
+    database_url: str = "postgresql+psycopg://aios:aios-dev-password@localhost:5432/aios"
+    redis_url: str = "redis://localhost:6379/0"
+
+    # Orchestration limits
+    max_iterations: int = 10
+    max_runtime_seconds: int = 3600
+    max_tool_calls: int = 100
+    max_tokens: int = 8000
+    max_retries: int = 3
+    max_cost_usd: float = 10.0
+    autonomy_enabled: bool = False
+    require_approval_for_sensitive_actions: bool = True
+
+    # Scheduler
+    scheduler_enabled: bool = False
+
+    @property
+    def llm_headers(self) -> dict:
+        return {"Authorization": f"Bearer {self.llm_api_key}"}
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()
