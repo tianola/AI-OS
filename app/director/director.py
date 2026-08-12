@@ -57,6 +57,9 @@ class Director:
         self.db.add(goal)
         self.db.flush()
         emit(Event(GOAL_CREATED, goal_id=goal.id, payload={"title": goal.title}))
+        from app.security.audit import log_audit
+
+        log_audit("goal", goal.id, "goal.created", details={"title": goal.title})
         self.db.commit()
         self.db.refresh(goal)
         return GoalOut.model_validate(goal)

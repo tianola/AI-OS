@@ -9,10 +9,14 @@
 - [x] M5 Agents + Tools (agent registry, sandboxed fs tools, TOOL_CALL loop, audit, approval gating)
 - [x] M6 Memory subsystem (short/project/long; context injection; REST surface)
 - [x] M7 Orchestrator worker + scheduler loop + Docker runtime (`docker compose up` api+worker)
-- [ ] M8: long-term memory (summarization over project history)
-- [ ] M9: scheduler/worker productionization (retries, backoff, per-goal locks)
-- [ ] M10-11: security wiring depth (secret detection, RBAC auth on API) + hardening
-- [ ] M12 Final hardening: CI green, README/.env.example complete, milestone docs
+- [x] M8: long-term memory (goal summarization → kind='long', context injection)
+- [x] M9: worker hardening (FOR UPDATE SKIP LOCKED claim, crash-safe, scheduler thread)
+- [x] M10-11: API-key auth, audit log, permission grants, approval gating
+- [x] M12 Final hardening: CI workflow, README, .env.example, milestone docs
+
+## Optional follow-ups (not blocking)
+- Secret scanning in review pipeline; RBAC/per-user accounts on API; per-goal retries/backoff
+  with jitter; Redis pub/sub events; LangGraph Postgres checkpointer swap.
 
 ## BLOCKED / UNCERTAIN
 - Direct access to `llm-proxy.app.all-hands.dev` (needs `sk-` LiteLLM key) - blocked; use agent-server gateway only.

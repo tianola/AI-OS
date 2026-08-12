@@ -15,6 +15,8 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.checkpoint.memory import MemorySaver
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.config.settings import settings
 from app.events import Event, emit, AGENT_FINISHED, AGENT_STARTED, GOAL_COMPLETED, GOAL_FAILED
@@ -284,9 +286,29 @@ class OrchestratorGraph:
                 goal.error = f"judge decision '{decision}' with max_iterations reached"
             else:
                 goal.status = "running"  # replan needed or work remains
+            if goal.status == "completed":
+                self._summarize_goal(db, goal_id)
             db.commit()
         emit(Event(GOAL_COMPLETED if goal.status == "completed" else GOAL_FAILED, goal_id=goal_id))
         return state
+
+    @staticmethod
+    def _summarize_goal(db: Session, goal_id: str) -> None:
+        """Best-effort long-term memory distillation for a completed goal (M8)."""
+        try:
+            from app.memory.service import MemoryService
+            from app.models.entities import Task
+
+            tasks = db.scalars(
+                select(Task).filter(Task.goal_id == goal_id, Task.status == "completed")
+            ).all()
+            task_dicts = [
+                {"role": t.role or "agent", "title": t.title, "output": t.output or ""}
+                for t in tasks
+            ]
+            MemoryService(db).summarize_goal(goal_id, task_dicts)
+        except Exception:  # noqa: BLE001
+            logger.exception("goal summarization failed (goal %s)", goal_id)
 
     # -- routing --------------------------------------------------------------
     def _route_after_plan(self, state: OrchestratorState) -> str:

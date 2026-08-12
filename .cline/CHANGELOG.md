@@ -1,5 +1,18 @@
 # CHANGELOG.md
 
+## 2026-08-12 — PHASE 3 (M8–M12): long-term memory, hardening
+- **M8:** `MemoryService.summarize_goal` distills completed work into `kind="long"`
+  records; wired into graph `_finalize` (best-effort, never breaks the run).
+- **M9:** `OrchestratorWorker.claim_next_goal` — atomic `FOR UPDATE SKIP LOCKED`
+  claim flips goal to `running` (multi-worker safe). Scheduler `start()` thread.
+- **M10–11:** optional API-key middleware (Bearer/`X-API-Key`, constant-time compare,
+  health/metrics open); `app/security/audit.py` + audit writes on goal create/run and
+  approval decisions; `POST /projects/{id}/permissions` grant/revoke; settings
+  `api_key` + `workspace_root`.
+- **M12:** GitHub Actions CI (postgres service + alembic + pytest), Dockerfile +
+  compose `api`/`worker`, README/.env.example/docs updated.
+- **Tests:** 35 → **40 passing** (added summarization, claim, API-key, audit tests).
+
 ## 2026-08-12 — PHASE 2 (M5–M7): agents, tools, memory, worker
 - **M5 Agents + Tools:** role registry (`get_agent`), sandboxed filesystem tools
   (read/write/list, gated shell/http), `TOOL_CALL`/`TOOL_RESULT` agent loop with

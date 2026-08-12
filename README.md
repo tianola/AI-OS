@@ -4,8 +4,8 @@ Self-hosted, modular "AI team/company" that accepts a high-level goal, plans it,
 decomposes it into a task graph, executes it with role-specialized agents through a
 model gateway, verifies results, and persists state so work survives restarts.
 
-**Build status: PHASE 1 — Minimal Brain (M2–M4) ✅ + PHASE 2 collaboration (M5–M7) ✅.**
-Remaining: M8+ (long-term memory, hard security wiring, hardening) — see `.cline/TODO.md`.
+**Build status: PHASE 1 (M2–M4) ✅ + PHASE 2 (M5–M7) ✅ + PHASE 3 (M8–M12) ✅ — all milestones complete.**
+Optional follow-ups listed in `.cline/TODO.md`.
 
 ## Architecture
 

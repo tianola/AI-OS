@@ -49,6 +49,9 @@ def approve(approval_id: str, actor: str = "human", db: Session = Depends(get_db
     approval.decided_by = actor
     approval.decided_at = datetime.now(timezone.utc)
     db.commit()
+    from app.security.audit import log_audit
+
+    log_audit("approval", approval_id, "approval.approved", actor=actor)
     db.refresh(approval)
     return ApprovalOut.model_validate(approval)
 

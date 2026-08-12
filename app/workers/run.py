@@ -9,12 +9,12 @@ import argparse
 import logging
 
 from app.config.settings import settings
-from app.workers.orchestrator import OrchestratorWorker
+from app.workers.orchestrator import OrchestratorWorker, POLL_SECONDS
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="AI-OS orchestrator worker")
-    parser.add_argument("--poll", type=float, default=OrchestratorWorker.POLL_SECONDS, help="poll interval (s)")
+    parser.add_argument("--poll", type=float, default=POLL_SECONDS, help="poll interval (s)")
     parser.add_argument("--once", action="store_true", help="run a single tick and exit")
     args = parser.parse_args()
 

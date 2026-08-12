@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.api.main import app
 from app.approvals.service import request_approval
@@ -45,3 +46,43 @@ def test_revoke_permission_gates_again(monkeypatch):
     allowed, msg = request_approval(pid, None, action="tool.run_shell", reason="test")
     assert not allowed
     assert "APPROVAL_REQUIRED" in msg
+
+
+def test_api_key_auth_gates_endpoints():
+    """M10-11: optional bearer token protects the API surface."""
+    from app.api.main import create_app
+    from app.config.settings import settings
+    from app.models.entities import AuditLog
+
+    original = settings.api_key
+    settings.api_key = "s3cret-token"
+    try:
+        from fastapi.testclient import TestClient
+
+        app = create_app()
+        with TestClient(app) as client:
+            # health stays open
+            assert client.get("/health").status_code == 200
+            # protected endpoints reject without a key
+            assert client.get("/goals").status_code == 401
+            # valid key passes
+            assert client.get("/goals", headers={"X-API-Key": "s3cret-token"}).status_code == 200
+            assert (
+                client.get("/goals", headers={"Authorization": "Bearer s3cret-token"}).status_code == 200
+            )
+    finally:
+        settings.api_key = original
+
+
+def test_audit_log_written_on_goal_create():
+    from app.models.schemas import GoalCreate
+    from app.models.entities import AuditLog, Goal
+    from app.director.director import Director
+
+    with SessionLocal() as db:
+        goal = Director(db).create_goal(GoalCreate(title="audited", description="x"))
+    with SessionLocal() as db:
+        rows = db.scalars(
+            select(AuditLog).where(AuditLog.entity_type == "goal", AuditLog.entity_id == goal.id)
+        ).all()
+        assert any(r.action == "goal.created" for r in rows)

@@ -34,6 +34,12 @@ class Settings(BaseSettings):
     # Scheduler
     scheduler_enabled: bool = False
 
+    # API security (optional bearer token; empty = open in dev)
+    api_key: str = ""
+
+    # Agent filesystem sandbox root (defaults to repo ./workspaces)
+    workspace_root: str = ""
+
     @property
     def llm_headers(self) -> dict:
         return {"Authorization": f"Bearer {self.llm_api_key}"}

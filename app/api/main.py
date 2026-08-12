@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config.settings import settings
@@ -24,7 +24,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="AI OS API",
         description="Autonomous Multi-Agent AI OS — orchestration API",
-        version="0.1.0",
+        version="0.3.0",
         lifespan=lifespan,
     )
     app.add_middleware(
@@ -33,6 +33,19 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    if settings.api_key:
+        from fastapi.responses import JSONResponse
+
+        from app.security.api_auth import require_api_key
+
+        @app.middleware("http")
+        async def api_key_middleware(request: Request, call_next):
+            try:
+                await require_api_key(request)
+            except HTTPException as exc:
+                return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+            return await call_next(request)
+
     from app.api.routes import approvals, goals, health, projects, runs, scheduler, tasks
 
     app.include_router(health.router)

@@ -56,5 +56,8 @@ def run_goal(goal_id: str, db: Session = Depends(get_db)) -> GoalOut:
     goal.status = "running"
     goal.error = None
     db.commit()
+    from app.security.audit import log_audit
+
+    log_audit("goal", goal_id, "goal.run")
     db.refresh(goal)
     return GoalOut.model_validate(goal)

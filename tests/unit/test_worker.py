@@ -71,6 +71,16 @@ def test_tick_handles_crash(clean_goals, monkeypatch):
         assert db.get(Goal, goal.id).status == "failed"
 
 
+def test_claim_next_goal_marks_running(clean_goals):
+    goal = _goal("claim-me")
+    claimed = OrchestratorWorker().claim_next_goal()
+    assert claimed == goal.id
+    with SessionLocal() as db:
+        assert db.get(Goal, goal.id).status == "running"
+    # nothing left to claim
+    assert OrchestratorWorker().claim_next_goal() is None
+
+
 def test_cron_matcher():
     now = datetime(2026, 8, 12, 10, 30, tzinfo=timezone.utc)
     assert _match_cron("30 10 12 8 *", now)

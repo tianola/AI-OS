@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.api.main import app
 from app.director.director import Director
 from app.memory.service import MemoryService
 from app.models.db import SessionLocal
+from app.models.entities import Goal, Memory
 from app.models.schemas import GoalCreate, MemoryRecord
 
 
@@ -26,6 +28,44 @@ def test_memory_service_save_search_context():
         assert found[0].content["lang"] == "python"
         context = svc.context_for_goal(goal_id)
         assert any(c["key"] == "pref" and c["kind"] == "short" for c in context)
+
+
+def test_summarize_goal_persists_long_memory(monkeypatch):
+    """M8: completed work is distilled into a durable 'long' memory record."""
+    from tests.conftest import _FakeChatResult
+
+    with SessionLocal() as db:
+        goal = Goal(title="summarize-me", status="completed")
+        db.add(goal)
+        db.commit()
+        goal_id = goal.id
+
+    class _FakeRouter:
+        def chat(self, *args, **kwargs):
+            return _FakeChatResult(content="KEY DECISION: the answer is 42.")
+
+    monkeypatch.setattr("app.orchestrator.model_router.get_router", lambda: _FakeRouter())
+
+    with SessionLocal() as db:
+        service = MemoryService(db)
+        summary = service.summarize_goal(
+            goal_id,
+            [{"role": "coder", "title": "Compute", "output": "computed 42"}],
+        )
+        assert summary is not None
+        assert summary["summary"] == "KEY DECISION: the answer is 42."
+
+    with SessionLocal() as db:
+        long_mem = db.scalars(
+            select(Memory).where(Memory.goal_id == goal_id, Memory.kind == "long")
+        ).all()
+        assert len(long_mem) == 1
+        assert long_mem[0].content["summary"] == "KEY DECISION: the answer is 42."
+
+
+def test_summarize_goal_handles_empty_tasks():
+    with SessionLocal() as db:
+        assert MemoryService(db).summarize_goal("g-none", []) is None
 
 
 def test_memory_api_roundtrip():

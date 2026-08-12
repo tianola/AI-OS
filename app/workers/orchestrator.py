@@ -56,7 +56,7 @@ class OrchestratorWorker:
 
     # -- core -----------------------------------------------------------------
     def next_goal_id(self) -> str | None:
-        """Oldest 'created' goal not already being run."""
+        """Oldest 'created' goal not already being run (non-claiming)."""
         with SessionLocal() as db:
             goal = db.execute(
                 select(Goal)
@@ -66,8 +66,30 @@ class OrchestratorWorker:
             ).scalar_one_or_none()
             return goal.id if goal else None
 
+    def claim_next_goal(self) -> str | None:
+        """Atomically claim the oldest created goal (FOR UPDATE SKIP LOCKED).
+
+        Safe across multiple worker processes: the row is locked in the same
+        transaction that flips it to 'running', so two workers can never pick
+        the same goal (M9).
+        """
+        with SessionLocal() as db:
+            goal = db.execute(
+                select(Goal)
+                .where(Goal.status == "created")
+                .order_by(Goal.created_at)
+                .limit(1)
+                .with_for_update(skip_locked=True)
+            ).scalar_one_or_none()
+            if goal is None:
+                return None
+            goal.status = "running"
+            goal.started_at = datetime.now(timezone.utc)
+            db.commit()
+            return goal.id
+
     def tick(self) -> None:
-        goal_id = self.next_goal_id()
+        goal_id = self.claim_next_goal()
         if not goal_id:
             return
         self._running.add(goal_id)
@@ -75,12 +97,6 @@ class OrchestratorWorker:
         try:
             from app.orchestrator.graph import run_goal
 
-            with SessionLocal() as db:
-                goal = db.get(Goal, goal_id)
-                if goal:
-                    goal.status = "running"
-                    goal.started_at = datetime.now(timezone.utc)
-                    db.commit()
             run_goal(goal_id)
         except Exception:  # noqa: BLE001
             logger.exception("goal %s run failed", goal_id)

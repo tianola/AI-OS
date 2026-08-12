@@ -12,14 +12,17 @@
 | M5 - Agents + Tools + tool loop | DONE (registry, sandboxed fs tools, TOOL_CALL protocol, audit, approval gating, live tool-loop PASS) |
 | M6 - Memory subsystem | DONE (short/project/long persisted; context injection; /projects/{id}/memory) |
 | M7 - Worker + scheduler + Docker | DONE (OrchestratorWorker, CLI, scheduler thread, Dockerfile + compose api/worker) |
-| PHASE 3 (M8-M12) | TODO (long-term memory, hardening) |
+| M8 - Long-term memory | DONE (goal summarization → kind='long', injected back into context) |
+| M9 - Worker hardening | DONE (FOR UPDATE SKIP LOCKED claim; crash-safe; scheduler thread) |
+| M10-11 - Security | DONE (optional API-key auth, audit log, permission grant API, approval gating) |
+| M12 - Hardening | DONE (README, .env.example, CI workflow, docker full stack, milestone docs) |
 
 **Infrastructure running (preserved):**
 - Docker daemon; containers: `ai-os-postgres` (5432), `ai-os-redis` (6379)
 - Gateway (OmniRoute-equivalent): OpenHands Agent Server `http://localhost:60000/v1` +
   ngrok tunnel `https://uphill-monument-dedicator.ngrok-free.dev/v1` (verified live; key in local `.env`).
 
-**Tests:** 35 passing (`uv run pytest -q`). Live gateway tests enabled when `.env` has a key.
+**Tests:** 40 passing (`uv run pytest -q`). Live gateway tests enabled when `.env` has a key.
 Live tool-loop smoke test (`scripts/live_tool_loop.py`): PASS.
 
-**Git:** initial commit `6e6f973` (milestone M1-M4). PHASE 2 work uncommitted until next milestone commit.
+**Git:** commits `6e6f973` (M1-M4), `9f10add` (M5-M7). PHASE 3 (M8-M12) work uncommitted until next milestone commit.

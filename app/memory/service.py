@@ -59,3 +59,56 @@ class MemoryService:
             {"key": m.key, "kind": m.kind, "content": m.content}
             for m in records
         ]
+
+    def summarize_goal(self, goal_id: str, tasks: list[dict]) -> dict | None:
+        """Distill a completed goal into a 'long' memory record (M8).
+
+        Uses the gateway (via the model router) to compress task outputs into a
+        durable project/goal summary, stored with kind='long'. Returns the stored
+        content or None on failure (best-effort, never breaks the run).
+        """
+        if not tasks:
+            return None
+        from app.orchestrator.model_router import get_router
+
+        transcript = "\n".join(
+            f"- [{t.get('role')}] {t.get('title')}: {str(t.get('output'))[:600]}"
+            for t in tasks
+        )
+        router = get_router()
+        try:
+            result = router.chat(
+                [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You compress completed work into a durable, "
+                            "concise project-memory entry: decisions, key facts, "
+                            "gotchas, and open follow-ups."
+                        ),
+                    },
+                    {"role": "user", "content": f"Goal: {goal_id}\nWork:\n{transcript}"},
+                ],
+                role="analyst",
+                tier=0,
+                max_tokens=1024,
+            )
+        except Exception:  # noqa: BLE001
+            logger.exception("goal summarization failed (goal %s)", goal_id)
+            return None
+
+        summary = {
+            "summary": result.content,
+            "sources": [t.get("title") for t in tasks[:20]],
+            "goal_id": goal_id,
+        }
+        self.save(
+            MemoryRecord(
+                goal_id=goal_id,
+                kind="long",
+                key=f"goal-summary-{goal_id}",
+                content=summary,
+            )
+        )
+        self.db.commit()
+        return summary
