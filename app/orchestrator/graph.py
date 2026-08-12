@@ -303,7 +303,11 @@ class OrchestratorGraph:
                 select(Task).filter(Task.goal_id == goal_id, Task.status == "completed")
             ).all()
             task_dicts = [
-                {"role": t.role or "agent", "title": t.title, "output": t.output or ""}
+                {
+                    "role": t.role or "agent",
+                    "title": t.title,
+                    "output": str(t.output_artifacts or t.failure_reason or ""),
+                }
                 for t in tasks
             ]
             MemoryService(db).summarize_goal(goal_id, task_dicts)

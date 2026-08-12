@@ -60,4 +60,6 @@ class FakeRouter:
 def fake_router(monkeypatch):
     router = FakeRouter()
     monkeypatch.setattr("app.agents.base.get_router", lambda: router)
+    # Memory summarization (M8) resolves the router inside the memory service.
+    monkeypatch.setattr("app.orchestrator.model_router.get_router", lambda: router)
     return router
