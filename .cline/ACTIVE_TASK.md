@@ -1,10 +1,11 @@
 # ACTIVE_TASK.md
 
-**Current task:** PHASE 2 complete (M5–M7): agents+tools, memory, worker+Docker.
-M1–M7 fully built, tested (35 passing), live-gateway verified (tool loop PASS).
+**Current task:** ALL MILESTONES COMPLETE (M1–M12).
+PHASE 1 (M2–M4) + PHASE 2 (M5–M7) + PHASE 3 (M8–M12) built, tested (40 passing),
+live-gateway verified (tool loop PASS, full live E2E PASS incl. long-term memory).
 
-**Next:** Commit the PHASE 2 milestone, then PHASE 3 (M8+ long-term memory,
-M9 scheduler hardening, M10–M11 security depth, M12 hardening/CI).
+**Next:** Optional follow-ups only (`.cline/TODO.md`): secret scanning, RBAC,
+per-goal retries/backoff, Redis pub/sub, LangGraph Postgres checkpointer.
 
-**Acceptance for next commit:** `uv run pytest -q` green; live tool-loop smoke PASS;
-`docker compose config` valid.
+**Acceptance met:** `uv run pytest -q` green · `docker compose config` valid ·
+`python -m app.workers.run --once` OK · live E2E PASS.

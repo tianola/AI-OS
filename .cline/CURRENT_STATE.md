@@ -23,6 +23,7 @@
   ngrok tunnel `https://uphill-monument-dedicator.ngrok-free.dev/v1` (verified live; key in local `.env`).
 
 **Tests:** 40 passing (`uv run pytest -q`). Live gateway tests enabled when `.env` has a key.
-Live tool-loop smoke test (`scripts/live_tool_loop.py`): PASS.
+Live smoke: tool-loop PASS, full live E2E PASS (goal → completed → long memory).
 
-**Git:** commits `6e6f973` (M1-M4), `9f10add` (M5-M7). PHASE 3 (M8-M12) work uncommitted until next milestone commit.
+**Git:** all milestones committed:
+- `6e6f973` M1-M4 · `9f10add` M5-M7 · `5c30f25` M8-M12 · `70a3d12` summarization fix
