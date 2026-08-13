@@ -29,9 +29,8 @@ structlog.configure(
 )
 
 # Replace stdlib root logger
-root_logger = structlog.get_logger()
-logging.basicConfig(format="%(message)s", level=getattr(logging, settings.log_level))
-logging.root = structlog.stdlib.wrap_logger(logging.root)
+# logging.root = structlog.stdlib.wrap_logger(logging.root)  # wrap_logger is deprecated/removed in some versions
+# Use structlog.get_logger() for everything instead.
 
 logger = structlog.get_logger(__name__)
 
