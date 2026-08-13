@@ -10,7 +10,13 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+# Use a larger pool size to handle concurrent stress tests
+engine = create_engine(
+    settings.database_url, 
+    pool_pre_ping=True, 
+    pool_size=20, 
+    max_overflow=20
+)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, expire_on_commit=False)
 
 

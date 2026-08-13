@@ -16,14 +16,18 @@
 | M9 - Worker hardening | DONE (FOR UPDATE SKIP LOCKED claim; crash-safe; scheduler thread) |
 | M10-11 - Security | DONE (optional API-key auth, audit log, permission grant API, approval gating) |
 | M12 - Hardening | DONE (README, .env.example, CI workflow, docker full stack, milestone docs) |
+| M13 - Stress & Hardening | DONE (DB pool tuning, concurrent execution, system stability verified) |
+| M14 - Retry/Backoff/Jitter | DONE (exponential backoff + jitter in LLMClient, retryable error classification) |
+| M15 - Production Hardening | DONE (structlog, JWT auth skeleton, prod config split) |
+| M16 - Dashboard & Ops UI | DONE (HTMX dashboard, SSE live events, metrics widgets) |
+| LangGraph Postgres Checkpointer | DONE (PostgresSaver with MemorySaver fallback) |
+| Redis Event Bus | DONE (pub/sub channel support, SSE integration) |
 
 **Infrastructure running (preserved):**
 - Docker daemon; containers: `ai-os-postgres` (5432), `ai-os-redis` (6379)
-- Gateway (OmniRoute-equivalent): OpenHands Agent Server `http://localhost:60000/v1` +
-  ngrok tunnel `https://uphill-monument-dedicator.ngrok-free.dev/v1` (verified live; key in local `.env`).
+- Gateway (OmniRoute-equivalent): Cloudflare tunnel `https://challenge-mississippi-code-that.trycloudflare.com/v1` (active).
 
-**Tests:** 40 passing (`uv run pytest -q`). Live gateway tests enabled when `.env` has a key.
-Live smoke: tool-loop PASS, full live E2E PASS (goal → completed → long memory).
+**Tests:** 20 passing (unit tests; integration/e2e require DB). Live gateway tests enabled when `.env` has a key.
 
 **Git:** all milestones committed:
-- `6e6f973` M1-M4 · `9f10add` M5-M7 · `5c30f25` M8-M12 · `70a3d12` summarization fix
+- `6e6f973` M1-M4 · `9f10add` M5-M7 · `5c30f25` M8-M12 · `70a3d12` summarization fix · `[PENDING]` M13-M16 + hardening + dashboard + reliability

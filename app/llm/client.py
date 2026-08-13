@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import json
 import logging
+import random
 import re
+import time
 from dataclasses import dataclass, field
 
 import httpx
@@ -133,10 +135,46 @@ class LLMClient:
                     )
                 body = resp.text[:500]
                 logger.warning("gateway HTTP %s attempt %s: %s", resp.status_code, attempt + 1, body)
-                last_error = LLMClientError(f"gateway HTTP {resp.status_code}: {body}")
-            except httpx.HTTPError as exc:
-                logger.warning("gateway transport error (attempt %s): %s", attempt + 1, exc)
+                
+                # Non-retryable HTTP status (4xx except 429) - fail immediately
+                if 400 <= resp.status_code < 500 and resp.status_code != 429:
+                    raise LLMClientError(f"gateway HTTP {resp.status_code}: {body}")
+                
+                # Retryable status (5xx, 429) - raise exception to trigger retry
+                raise LLMClientError(f"RETRYABLE gateway HTTP {resp.status_code}: {body}")
+                    
+            except (httpx.HTTPError, LLMClientError) as exc:
+                # If it's a 4xx error from httpx directly (if using raise_for_status, which we don't)
+                # or a 4xx error we raised as LLMClientError.
+                if isinstance(exc, LLMClientError) and "RETRYABLE" not in str(exc):
+                    # This was a non-retryable error we raised explicitly, re-raise it
+                    raise exc
+                elif isinstance(exc, httpx.HTTPError):
+                    # Check for 4xx status in attached response
+                    resp = getattr(exc, "response", None)
+                    if resp is not None and 400 <= resp.status_code < 500 and resp.status_code != 429:
+                        raise exc
+                    # Check if it's a retryable transport error
+                    if not isinstance(exc, (httpx.ConnectError, httpx.TimeoutException, httpx.RemoteProtocolError)):
+                        raise exc
+                
+                # If we get here, it's a retryable error
+                logger.warning("gateway error (attempt %s): %s", attempt + 1, exc)
                 last_error = exc
+            
+            # Backoff and Jitter
+            if attempt < self.max_retries - 1:
+                sleep_time = (2 ** attempt) + random.uniform(0, 1)
+                logger.info(
+                    "Retryable error, backing off...",
+                    extra={
+                        "attempt": attempt + 1,
+                        "sleep_time": f"{sleep_time:.2f}s",
+                        "model": model,
+                    },
+                )
+                time.sleep(sleep_time)
+        
         raise LLMClientError(f"LLM call failed after {self.max_retries} attempts: {last_error}")
 
     def chat_json(self, *args, **kwargs) -> dict:

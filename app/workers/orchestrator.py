@@ -95,8 +95,24 @@ class OrchestratorWorker:
         self._running.add(goal_id)
         logger.info("worker picked up goal %s", goal_id)
         try:
+            from app.director.director import Director
             from app.orchestrator.graph import run_goal
+            from app.models.db import SessionLocal
+            from app.events import Event, emit, GOAL_COMPLETED, GOAL_FAILED
 
+            # First, classify and plan the goal (Director does this)
+            with SessionLocal() as db:
+                goal = db.get(Goal, goal_id)
+                if goal:
+                    director = Director(db)
+                    director.classify_goal(goal)
+                    director.plan_goal(goal)
+                    goal.status = "running"
+                    goal.error = None
+                    db.commit()
+                    db.refresh(goal)
+
+            # Then execute the goal through the orchestrator graph
             run_goal(goal_id)
         except Exception:  # noqa: BLE001
             logger.exception("goal %s run failed", goal_id)

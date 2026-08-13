@@ -1,3 +1,4 @@
+import structlog
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -21,6 +22,11 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://aios:aios-dev-password@localhost:5432/aios"
     redis_url: str = "redis://localhost:6379/0"
 
+    # JWT Auth (user-level RBAC)
+    jwt_secret_key: str = ""
+    jwt_algorithm: str = "HS256"
+    jwt_expiry_hours: int = 24
+
     # Orchestration limits
     max_iterations: int = 10
     max_runtime_seconds: int = 3600
@@ -43,6 +49,35 @@ class Settings(BaseSettings):
     @property
     def llm_headers(self) -> dict:
         return {"Authorization": f"Bearer {self.llm_api_key}"}
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
+    @property
+    def log_format(self) -> dict:
+        """Return appropriate log format based on environment."""
+        if self.is_production:
+            return {
+                "format_key": "message",
+                "processors": [
+                    structlog.stdlib.filter_by_level,
+                    structlog.stdlib.add_logger_name,
+                    structlog.stdlib.add_log_level,
+                    structlog.stdlib.PositionalArgumentsFormatter(),
+                    structlog.processors.TimeStamper(fmt="iso"),
+                    structlog.processors.JSONRenderer(),
+                ],
+            }
+        return {
+            "format_key": "message",
+            "processors": [
+                structlog.stdlib.filter_by_level,
+                structlog.stdlib.add_logger_name,
+                structlog.stdlib.add_log_level,
+                structlog.dev.ColorfulConsoleRenderer(),
+            ],
+        }
 
 
 @lru_cache

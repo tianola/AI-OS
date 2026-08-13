@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.checkpoint.memory import MemorySaver
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -329,6 +330,13 @@ class OrchestratorGraph:
         return "plan"
 
     def _build(self):
+        from app.models.db import engine
+        try:
+            checkpointer = PostgresSaver.from_conn_string(settings.database_url)
+            checkpointer.setup()
+        except Exception:
+            logger.warning("Postgres checkpointer unavailable, falling back to MemorySaver")
+            checkpointer = MemorySaver()
         g = StateGraph(OrchestratorState)
         g.add_node("plan", self._plan)
         g.add_node("execute", self._execute)
@@ -337,7 +345,7 @@ class OrchestratorGraph:
         g.add_conditional_edges("plan", self._route_after_plan, {"execute": "execute", "finalize": "finalize"})
         g.add_conditional_edges("execute", self._route_after_execute, {"plan": "plan"})
         g.add_edge("finalize", END)
-        return g.compile(checkpointer=MemorySaver())
+        return g.compile(checkpointer=checkpointer)
 
 
 def run_goal(goal_id: str, thread_id: str | None = None) -> dict:

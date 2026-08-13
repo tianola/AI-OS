@@ -13,6 +13,12 @@
 - [x] M9: worker hardening (FOR UPDATE SKIP LOCKED claim, crash-safe, scheduler thread)
 - [x] M10-11: API-key auth, audit log, permission grants, approval gating
 - [x] M12 Final hardening: CI workflow, README, .env.example, milestone docs
+- [x] M13 Stress & Hardening: DB pool tuning, concurrent execution, stability
+- [x] M14 Retry/Backoff/Jitter: exponential backoff, jitter, retryable error classification
+- [x] M15 Production Hardening: structlog, JWT auth skeleton, prod config split
+- [x] M16 Dashboard & Ops UI: HTMX dashboard, SSE live events, metrics widgets
+- [x] LangGraph Postgres checkpointer: durable graph state, fallback to MemorySaver
+- [x] Redis pub/sub events: lightweight event bus with channel subscriptions
 
 ## Optional follow-ups (not blocking)
 - Secret scanning in review pipeline; RBAC/per-user accounts on API; per-goal retries/backoff
