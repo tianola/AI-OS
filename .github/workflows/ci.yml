@@ -32,7 +32,7 @@ jobs:
       - name: Install Python
         run: uv python install
       - name: Sync dependencies
-        run: uv sync --extra dev
+        run: uv sync --group dev
       - name: Apply migrations
         run: uv run alembic upgrade head
       - name: Run tests (unit + integration + e2e)
