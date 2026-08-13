@@ -4,8 +4,11 @@ Self-hosted, modular "AI team/company" that accepts a high-level goal, plans it,
 decomposes it into a task graph, executes it with role-specialized agents through a
 model gateway, verifies results, and persists state so work survives restarts.
 
-**Build status: PHASE 1 (M2–M4) ✅ + PHASE 2 (M5–M7) ✅ + PHASE 3 (M8–M12) ✅ — all milestones complete.**
-Optional follow-ups listed in `.cline/TODO.md`.
+**Build status: ALL MILESTONES COMPLETE (M1–M16) ✅**
+- M1–M4: Core orchestration, persistent state, LangGraph graph
+- M5–M7: Agents + Tools, Memory subsystem, Worker + Scheduler + Docker
+- M8–M12: Long-term memory, Worker hardening, Security, CI, docs
+- M13–M16: Stress hardening, Retry/Backoff/Jitter, Production hardening, HTMX Dashboard
 
 ## Architecture
 
@@ -22,10 +25,10 @@ HUMAN → FastAPI (/goals) → Director (classify → tier → task graph)
 
 \* shell/http are approval-gated (sensitive). Every tool call is audited in `tool_calls`.
 
-- **Model gateway (OmniRoute-equivalent):** OpenHands Agent Server `http://localhost:60000/v1`
-  (OpenAI-compatible; models `openhands_Default`, `openhands_omniroute`). Verified live.
+- **Model gateway (OmniRoute-equivalent):** OpenHands Agent Server (OpenAI-compatible).
+  Set `LLM_BASE_URL` + `LLM_API_KEY` in `.env` (see `.env.example`).
 - **PostgreSQL 16** (canonical state) via Docker.
-- **Redis 7** (queue/scheduler later) via Docker.
+- **Redis 7** (queue/scheduler, pub/sub events) via Docker.
 
 ## Quick start
 
@@ -49,6 +52,8 @@ uv run pytest                 # full test suite
 - `GET|POST /projects/{id}/memory`, `GET /projects/{id}/artifacts`,
   `GET|POST /projects/{id}/permissions`
 - `GET /health`, `GET /metrics`
+- `GET /dashboard/` — HTMX ops dashboard (live goals/tasks/approvals/metrics)
+- `GET /dashboard/events` — SSE live event stream
 
 ## Run
 
@@ -73,6 +78,7 @@ app/            api, director, orchestrator, llm, agents, models, events,
                 memory, scheduler, security, approvals, workers, config
 migrations/     Alembic
 tests/          unit / integration / e2e
-docs/           spec + reports
+docs/           spec + reports + milestone docs
 .cline/         persistent project memory
+scripts/        live_e2e, stress_test, retry_backoff_test
 ```
