@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.db import Goal, Task, Approval, Run
+from app.models.entities import Goal, Task, Approval, Run
 from app.models.schemas import MetricsOut
 from app.config.settings import settings
 
